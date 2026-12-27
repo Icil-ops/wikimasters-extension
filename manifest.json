@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "WikiMasters Autopilot",
+  "version": "3.3.0",
+  "description": "Ouvre tes paquets, défausse et met aux enchères automatiquement sur WikiMasters. Extension non-officielle, non affiliée à WikiMasters.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "notifications",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.wiki-masters.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.wiki-masters.com/*"
+      ],
+      "js": [
+        "common.js",
+        "engine.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WikiMasters Autopilot"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Réglages — WikiMasters Autopilot</title>
+<link rel="stylesheet" href="ui.css" />
+<style>
+  body { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+  header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  header.top img { width: 36px; height: 36px; border-radius: 8px; }
+  header.top h1 { font-size: 20px; margin: 0; }
+  p.subtitle { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  nav.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  nav.tabs a { color: var(--muted); text-decoration: none; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  nav.tabs a:hover { color: var(--text); border-color: var(--accent); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: 64px; }
+  section h2 { font-size: 15px; margin: 0 0 4px; }
+  section p.lead { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height: 1.5; }
+  .field { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+  .field:first-of-type { border-top: none; }
+  .field .title { display: block; font-size: 13px; color: var(--text); margin-bottom: 6px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .toggle-row .title { margin-bottom: 0; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  .row-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .radio-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+  .radio-card b { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  .radio-card input { display: none; }
+  .radio-card.checked { border-color: var(--accent); background: var(--accent-bg); }
+  .depends.off { opacity: .4; pointer-events: none; }
+  .example { font-size: 12px; color: var(--accent-text); margin-top: 6px; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--accent); color: #07140c; font-weight: 600; font-size: 12.5px; padding: 8px 14px; border-radius: 999px; transition: .25s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #e67e22; }
+  .bottom-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  footer { font-size: 11px; color: var(--faint); margin-top: 24px; line-height: 1.6; }
+  @media (max-width: 560px) { .radio-cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header class="top">
+    <img src="icons/icon48.png" alt="" />
+    <h1>Réglages</h1>
+  </header>
+  <p class="subtitle">WikiMasters Autopilot — les changements sont enregistrés automatiquement.</p>
+
+  <nav class="tabs">
+    <a href="#s-general">Général</a>
+    <a href="#s-packs">Paquets</a>
+    <a href="#s-discard">Défausse</a>
+    <a href="#s-auction">Enchères</a>
+    <a href="#s-market">Analyse du marché</a>
+    <a href="#s-flip">Achat-revente</a>
+    <a href="#s-value">Valeur marché</a>
+    <a href="#s-protect">Protections</a>
+  </nav>
+
+  <section id="s-general">
+    <h2>🧭 Général</h2>
+    <p class="lead">Tout tourne en fond, dans ton navigateur, avec les mêmes requêtes que le site. Chrome doit simplement être ouvert.</p>
+    <div class="field">
+      <label class="title" for="executionMode">Mode d'exécution</label>
+      <select id="executionMode" data-key="executionMode">
+        <option value="auto">En fond, sans onglet (repli sur un onglet épinglé si besoin)</option>
+        <option value="tab">Toujours via un petit onglet épinglé</option>
+      </select>
+    </div>
+    <div class="field toggle-row">
+      <label class="title" for="closeTabAfterTask">Fermer l'onglet épinglé à la fin de chaque tâche</label>
+      <label class="switch"><input type="checkbox" id="closeTabAfterTask" data-key="closeTabAfterTask" /><span class="slider"></span></label>
+    </div>
+    <div class="field">
+      <label class="title" for="dailyMaintenanceHour">Heure de la maintenance quotidienne (estimation complète + défausse)</label>
+      <div class="row-inline"><select id="dailyMaintenanceHour" data-key="dailyMaintenanceHour" data-type="int"></select> heure locale</div>
+      <div class="hint">Si Chrome est fermé à cette heure-là, elle est rattrapée dès que possible dans la journée.</div>
+    </div>
+    <div class="field toggle-row">
+      <label class="title" for="notifyOnRun">Notifications de fin de tâche (les alertes importantes sont toujours affichées)</label>
+      <label class="switch"><input type="checkbox" id="notifyOnRun" data-key="notifyOnRun" /><span class="slider"></span></label>
+    </div>
+    <div class="field toggle-row">
+      <label class="title" for="dryRun">Mode simulation : ne rien défausser ni vendre, seulement écrire dans le journal ce qui serait fait</label>
+      <label class="switch"><input type="checkbox" id="dryRun" data-key="dryRun" /><span class="slider"></span></label>
+    </div>
+  </section>
+
+  <section id="s-packs">
+    <h2>🃏 Paquets</h2>
+    <p class="lead">Un paquet se régénère toutes les 10 min, stock max 10 (plein en 100 min) : tout intervalle ≤ 100 min ne perd aucun paquet.</p>
+    <div class="field toggle-row">
+      <label class="title" for="enableOpenPacks">Ouvrir automatiquement les paquets</label>
+      <label class="switch"><input type="checkbox" id="enableOpenPacks" data-key="enableOpenPacks" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="enableOpenPacks">
+      <label class="title" for="openPacksIntervalMinutes">Vérifier toutes les</label>
+      <div class="row-inline"><input type="number" id="openPacksIntervalMinutes" data-key="openPacksIntervalMinutes" data-type="int" min="15" max="720" step="5" /> minutes</div>
+    </div>
+    <div class="field toggle-row depends" data-depends="enableOpenPacks">
+      <label class="title" for="resumeAfterVerification">Reprendre aussitôt quand tu as validé la « Vérification rapide » du site</label>
+      <label class="switch"><input type="checkbox" id="resumeAfterVerification" data-key="resumeAfterVerification" /><span class="slider"></span></label>
+    </div>
+    <div class="hint">La vérification anti-robot du site n'est jamais remplie par l'extension : tu reçois une notification, tu la valides toi-même sur la page Paquets, et l'ouverture reprend.</div>
+  </section>
+
+  <section id="s-discard">
+    <h2>🗑️ Défausse</h2>
+    <p class="lead">La défausse ne rapporte que quelques wikibidous par carte : l'extension ne jette que ce qui ne vaut rien sur le marché.</p>
+    <div class="field toggle-row">
+      <label class="title" for="enableDiscard">Défausser automatiquement chaque jour</label>
+      <label class="switch"><input type="checkbox" id="enableDiscard" data-key="enableDiscard" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="enableDiscard">
+      <span class="title">Décider…</span>
+      <div class="radio-cards" data-key="valueMode" data-type="radio-bool">
+        <label class="radio-card"><input type="radio" name="valueMode" value="true" /><b>Selon la valeur (recommandé)</b>Une carte est défaussée seulement si elle vaut peu sur le marché, quelle que soit sa rareté. Les cartes pas encore estimées sont gardées.</label>
+        <label class="radio-card"><input type="radio" name="valueMode" value="false" /><b>Selon la rareté</b>Toutes les cartes des raretés cochées ci-dessous sont défaussées, sans regarder leur prix.</label>
+      </div>
+    </div>
+    <div class="field depends value-only" data-depends="enableDiscard">
+      <label class="title" for="valueDiscardBelow">Défausser une carte qui vaut moins de</label>
+      <div class="row-inline"><input type="number" id="valueDiscardBelow" data-key="valueDiscardBelow" data-type="int" min="1" max="100000" /> wikibidous (prix moyen du marché)</div>
+    </div>
+    <div class="field depends value-only" data-depends="enableDiscard">
+      <span class="title">… parmi les raretés</span>
+      <div class="chips" data-key="valueDiscardRarities" data-type="chips"></div>
+      <div class="hint">Les raretés non cochées ne sont jamais défaussées.</div>
+    </div>
+    <div class="field depends" data-depends="enableDiscard">
+      <span class="title" id="discardChipsTitle">Raretés à défausser</span>
+      <div class="chips" data-key="discardRarities" data-type="chips"></div>
+      <div class="hint" id="discardChipsHint"></div>
+    </div>
+    <div class="field toggle-row depends value-only" data-depends="enableDiscard">
+      <label class="title" for="valueDiscardNoSales">Défausser aussi les cartes des autres raretés cochées qui n'ont jamais été vendues</label>
+      <label class="switch"><input type="checkbox" id="valueDiscardNoSales" data-key="valueDiscardNoSales" /><span class="slider"></span></label>
+    </div>
+  </section>
+
+  <section id="s-auction">
+    <h2>💰 Enchères</h2>
+    <p class="lead">Les emplacements libres sont remplis avec tes cartes les plus précieuses, à prix moyen du marché − X %.</p>
+    <div class="field toggle-row">
+      <label class="title" for="enableAuction">Mettre aux enchères automatiquement</label>
+      <label class="switch"><input type="checkbox" id="enableAuction" data-key="enableAuction" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="auctionCheckMinutes">Vérifier mes ventes et remplir les emplacements libérés toutes les</label>
+      <select id="auctionCheckMinutes" data-key="auctionCheckMinutes" data-type="int">
+        <option value="5">5 minutes</option>
+        <option value="10">10 minutes (recommandé)</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 heure</option>
+        <option value="0">Jamais (passage fixe ci-dessous)</option>
+      </select>
+      <div class="hint">Une vérification ne coûte qu'une requête : dès qu'une enchère se termine (vendue ou non), une autre carte est remise en vente.</div>
+    </div>
+    <div class="field depends" data-depends="enableAuction" id="everyHoursField">
+      <label class="title" for="auctionEveryHours">Passage fixe</label>
+      <select id="auctionEveryHours" data-key="auctionEveryHours" data-type="int">
+        <option value="1">Toutes les heures</option>
+        <option value="2">Toutes les 2 heures</option>
+        <option value="3">Toutes les 3 heures</option>
+        <option value="6">Toutes les 6 heures</option>
+        <option value="12">Toutes les 12 heures</option>
+        <option value="0">1 fois par jour (maintenance)</option>
+      </select>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="repriceStepPercent">Carte invendue : baisser sa mise de départ de</label>
+      <div class="row-inline"><input type="number" id="repriceStepPercent" data-key="repriceStepPercent" data-type="int" min="1" max="90" /> % à chaque nouvel essai</div>
+      <div class="hint">L'extension se souvient du prix auquel chaque carte ne s'est pas vendue.</div>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="maxUnsoldAttempts">Considérer une carte invendable après</label>
+      <div class="row-inline"><input type="number" id="maxUnsoldAttempts" data-key="maxUnsoldAttempts" data-type="int" min="1" max="20" /> échecs au prix minimum (elle n'est plus remise en vente)</div>
+    </div>
+    <div class="field toggle-row depends value-only" data-depends="enableAuction">
+      <label class="title" for="fillFreeSlots">Remplir les emplacements libres avec des cartes de valeur moyenne</label>
+      <label class="switch"><input type="checkbox" id="fillFreeSlots" data-key="fillFreeSlots" /><span class="slider"></span></label>
+    </div>
+    <div class="field toggle-row depends value-only" data-depends="enableAuction">
+      <label class="title" for="discardHopeless">Défausser les cartes invendables (selon les raretés de la défausse)</label>
+      <label class="switch"><input type="checkbox" id="discardHopeless" data-key="discardHopeless" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="auctionCountPerDay">Enchères lancées au maximum par passage</label>
+      <div class="row-inline"><input type="number" id="auctionCountPerDay" data-key="auctionCountPerDay" data-type="int" min="0" max="50" /> (limité par tes emplacements libres, 5 sur un compte standard)</div>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="auctionDurationMinutes">Durée de l'enchère</label>
+      <select id="auctionDurationMinutes" data-key="auctionDurationMinutes" data-type="int"></select>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="discountBelowRecommendedPercent">Mise de départ : % en dessous du prix moyen du marché</label>
+      <div class="row-inline"><input type="number" id="discountBelowRecommendedPercent" data-key="discountBelowRecommendedPercent" data-type="int" min="0" max="90" /> %</div>
+      <div class="example" id="priceExample"></div>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="auctionMinPrice">Mise de départ minimum</label>
+      <div class="row-inline"><input type="number" id="auctionMinPrice" data-key="auctionMinPrice" data-type="int" min="1" max="100000" /> wikibidous</div>
+    </div>
+    <div class="field depends value-only" data-depends="enableAuction">
+      <label class="title" for="valueSellMin">Vendre en priorité les cartes qui valent au moins</label>
+      <div class="row-inline"><input type="number" id="valueSellMin" data-key="valueSellMin" data-type="int" min="1" max="100000" /> wikibidous — elles ne sont jamais défaussées</div>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <span class="title">Ensuite, cartes tirées au hasard parmi les raretés</span>
+      <div class="chips" data-key="auctionRarities" data-type="chips"></div>
+    </div>
+    <div class="field toggle-row depends" data-depends="enableAuction">
+      <label class="title" for="auctionFallbackToNextRarity">S'il n'y en a pas assez, descendre aux raretés inférieures</label>
+      <label class="switch"><input type="checkbox" id="auctionFallbackToNextRarity" data-key="auctionFallbackToNextRarity" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="enableAuction">
+      <label class="title" for="auctionFallbackMinRarity">… sans descendre en dessous de</label>
+      <select id="auctionFallbackMinRarity" data-key="auctionFallbackMinRarity"></select>
+    </div>
+    <div class="field toggle-row depends" data-depends="enableAuction">
+      <label class="title" for="auctionOnlyDuplicates">Ne vendre que les doublons (toujours garder un exemplaire)</label>
+      <label class="switch"><input type="checkbox" id="auctionOnlyDuplicates" data-key="auctionOnlyDuplicates" /><span class="slider"></span></label>
+    </div>
+  </section>
+
+  <section id="s-market">
+    <h2>🔎 Analyse du marché</h2>
+    <p class="lead">L'extension parcourt les enchères en cours et repère celles dont le prix est nettement sous la valeur de revente. Elle n'achète jamais rien : tu reçois une alerte et tu décides sur le site. Résultats dans « Marché & ventes » (bouton du panneau).</p>
+    <div class="field toggle-row">
+      <label class="title" for="marketScanEnabled">Analyser le marché automatiquement</label>
+      <label class="switch"><input type="checkbox" id="marketScanEnabled" data-key="marketScanEnabled" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="marketScanEnabled">
+      <label class="title" for="marketScanMinutes">Toutes les</label>
+      <select id="marketScanMinutes" data-key="marketScanMinutes" data-type="int">
+        <option value="20">20 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 heure (recommandé)</option>
+        <option value="180">3 heures</option>
+        <option value="360">6 heures</option>
+      </select>
+    </div>
+    <div class="field depends" data-depends="marketScanEnabled">
+      <span class="title">Raretés à surveiller</span>
+      <div class="chips" data-key="marketRarities" data-type="chips"></div>
+    </div>
+    <div class="field depends" data-depends="marketScanEnabled">
+      <label class="title" for="marketMinMargin">Une « bonne affaire » rapporte au moins</label>
+      <div class="row-inline"><input type="number" id="marketMinMargin" data-key="marketMinMargin" data-type="int" min="1" max="100000" /> W et <input type="number" id="marketMinMarginPct" data-key="marketMinMarginPct" data-type="int" min="1" max="1000" /> % du prix payé</div>
+    </div>
+    <div class="field toggle-row depends" data-depends="marketScanEnabled">
+      <label class="title" for="marketAlert">M'alerter pour les très bonnes affaires</label>
+      <label class="switch"><input type="checkbox" id="marketAlert" data-key="marketAlert" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="marketScanEnabled">
+      <label class="title" for="marketAlertMargin">… à partir d'une marge de</label>
+      <div class="row-inline"><input type="number" id="marketAlertMargin" data-key="marketAlertMargin" data-type="int" min="1" max="100000" /> W (et seulement si ton solde suffit)</div>
+    </div>
+    <div class="field depends" data-depends="marketScanEnabled">
+      <label class="title" for="marketPriceBudget">Prix demandés au site au maximum par analyse</label>
+      <input type="number" id="marketPriceBudget" data-key="marketPriceBudget" data-type="int" min="20" max="1000" />
+    </div>
+  </section>
+
+  <section id="s-flip">
+    <h2>🛒 Achat-revente (surenchère automatique)</h2>
+    <p class="lead">L'extension enchérit à ta place sur les enchères qui se terminent bientôt, <b>seulement si le prix à payer reste au plus la moitié</b> de la valeur de revente estimée (réglable). Si quelqu'un surenchérit, elle remonte tant que le plafond n'est pas atteint. Les cartes gagnées sont remises en vente automatiquement, jamais à perte. Cette option dépense tes wikibidous : elle est désactivée par défaut, avec un budget par jour et une réserve de solde.</p>
+    <div class="field toggle-row">
+      <label class="title" for="autoBidEnabled"><b>Activer la surenchère automatique</b></label>
+      <label class="switch"><input type="checkbox" id="autoBidEnabled" data-key="autoBidEnabled" /><span class="slider"></span></label>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidMinMultiplier">Payer au maximum la valeur estimée divisée par</label>
+      <div class="row-inline"><input type="number" id="autoBidMinMultiplier" data-key="autoBidMinMultiplier" data-type="int" min="2" max="10" /> (2 = revente au moins ×2)</div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <span class="title">Raretés</span>
+      <div class="chips" data-key="autoBidRarities" data-type="chips"></div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidDailyBudget">Budget maximum par jour</label>
+      <div class="row-inline"><input type="number" id="autoBidDailyBudget" data-key="autoBidDailyBudget" data-type="int" min="0" max="1000000" /> W</div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidReserve">Toujours garder au moins</label>
+      <div class="row-inline"><input type="number" id="autoBidReserve" data-key="autoBidReserve" data-type="int" min="0" max="1000000" /> W sur ton solde</div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidMaxPerCard">Mise maximum sur une seule carte</label>
+      <div class="row-inline"><input type="number" id="autoBidMaxPerCard" data-key="autoBidMaxPerCard" data-type="int" min="1" max="1000000" /> W</div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidWindowMinutes">N'enchérir que sur les enchères qui finissent dans moins de</label>
+      <div class="row-inline"><input type="number" id="autoBidWindowMinutes" data-key="autoBidWindowMinutes" data-type="int" min="2" max="720" /> minutes (moins de risque de surenchère)</div>
+    </div>
+    <div class="field depends" data-depends="autoBidEnabled">
+      <label class="title" for="autoBidEveryMinutes">Vérifier toutes les</label>
+      <div class="row-inline"><input type="number" id="autoBidEveryMinutes" data-key="autoBidEveryMinutes" data-type="int" min="2" max="60" /> minutes</div>
+    </div>
+    <div class="field">
+      <label class="title" for="flipTargetMultiplier">Revente d'une carte achetée : viser d'abord</label>
+      <div class="row-inline">×<input type="number" id="flipTargetMultiplier" data-key="flipTargetMultiplier" data-type="int" min="1" max="10" /> le prix payé, sans jamais descendre sous +<input type="number" id="flipMinProfitPct" data-key="flipMinProfitPct" data-type="int" min="0" max="500" /> %</div>
+    </div>
+  </section>
+
+  <section id="s-value">
+    <h2>📈 Valeur marché</h2>
+    <p class="lead">Les prix sont gardés en mémoire dans ton navigateur (même après redémarrage) et rafraîchis automatiquement. Le site met quelques secondes par prix : la première estimation complète prend une dizaine de minutes.</p>
+    <div class="field">
+      <label class="title" for="estimateEveryHours">Estimer automatiquement les prix</label>
+      <select id="estimateEveryHours" data-key="estimateEveryHours" data-type="int">
+        <option value="1">Toutes les heures</option>
+        <option value="3">Toutes les 3 heures (recommandé)</option>
+        <option value="6">Toutes les 6 heures</option>
+        <option value="12">Toutes les 12 heures</option>
+        <option value="0">Seulement à la maintenance quotidienne</option>
+      </select>
+      <div class="hint">Les nouvelles cartes de chaque paquet sont aussi estimées juste après l'ouverture.</div>
+    </div>
+    <div class="field toggle-row">
+      <label class="title" for="showPriceBadges">Afficher le prix sur chaque carte de la page Collection</label>
+      <label class="switch"><input type="checkbox" id="showPriceBadges" data-key="showPriceBadges" /><span class="slider"></span></label>
+    </div>
+    <div class="field toggle-row depends" data-depends="showPriceBadges">
+      <label class="title" for="autoPriceVisible">Estimer tout de suite les cartes affichées sans prix</label>
+      <label class="switch"><input type="checkbox" id="autoPriceVisible" data-key="autoPriceVisible" /><span class="slider"></span></label>
+    </div>
+    <div class="field">
+      <label class="title" for="priceCacheHours">Un prix est rafraîchi après</label>
+      <div class="row-inline"><input type="number" id="priceCacheHours" data-key="priceCacheHours" data-type="int" min="1" max="168" /> heures</div>
+    </div>
+    <div class="field">
+      <label class="title" for="priceBudgetPerRun">Prix demandés au site au maximum par passage</label>
+      <input type="number" id="priceBudgetPerRun" data-key="priceBudgetPerRun" data-type="int" min="20" max="2000" />
+    </div>
+    <div class="bottom-actions">
+      <button class="btn" id="clearPricesBtn">Effacer les prix en mémoire</button>
+    </div>
+  </section>
+
+  <section id="s-protect">
+    <h2>⭐ Protections</h2>
+    <p class="lead">Ces cartes ne sont jamais défaussées ni mises en vente. Les cartes engagées dans un échange sont toujours protégées, ainsi que celles portant une étiquette « garder » sur le site.</p>
+    <div class="field toggle-row">
+      <label class="title" for="respectFavorites">Cartes en favori (étoile)</label>
+      <label class="switch"><input type="checkbox" id="respectFavorites" data-key="respectFavorites" /><span class="slider"></span></label>
+    </div>
+    <div class="field toggle-row">
+      <label class="title" for="protectPurchased">Cartes que tu as achetées aux enchères</label>
+      <label class="switch"><input type="checkbox" id="protectPurchased" data-key="protectPurchased" /><span class="slider"></span></label>
+    </div>
+    <div class="hint">Repérées quand tu enchéris sur le Marché avec l'extension installée, et en vérifiant l'historique des ventes de la carte avant chaque mise en vente.</div>
+    <div class="field toggle-row">
+      <label class="title" for="protectShiny">Cartes brillantes (shiny)</label>
+      <label class="switch"><input type="checkbox" id="protectShiny" data-key="protectShiny" /><span class="slider"></span></label>
+    </div>
+  </section>
+
+  <div class="bottom-actions">
+    <button class="btn" id="resetBtn">Remettre les réglages recommandés</button>
+    <button class="btn" id="clearLogsBtn">Vider le journal</button>
+  </div>
+
+  <footer>WikiMasters Autopilot n'est affilié à aucun jeu ni société tierce. L'automatisation d'un jeu peut être contraire à ses conditions d'utilisation : utilise cette extension à tes risques et à ton propre jugement.</footer>
+
+  <div id="toast"></div>
+
+  <script src="common.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

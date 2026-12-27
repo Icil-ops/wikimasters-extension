@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>WikiMasters Autopilot</title>
+<link rel="stylesheet" href="ui.css" />
+<style>
+  body { width: 380px; padding: 12px 14px 12px; font-size: 13px; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  header img { width: 26px; height: 26px; border-radius: 6px; }
+  header .name { font-weight: 700; font-size: 14px; line-height: 1.1; }
+  header .ver { color: var(--faint); font-size: 10.5px; }
+  header .master { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .banner { border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.45; }
+  .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn); color: #f5c28a; }
+  .banner.sim { background: var(--info-bg); border: 1px solid var(--info); color: #c3cbf7; }
+  .banner button { margin-top: 6px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px; padding: 3px 9px; font-size: 11px; cursor: pointer; }
+  .capital { background: linear-gradient(135deg, #12281b, #151917 70%); border: 1px solid #1f4a31; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .capital .label { font-size: 11px; color: var(--accent-text); text-transform: uppercase; letter-spacing: .05em; }
+  .capital .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .capital .big { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.15; }
+  .capital .big small { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .capital .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .capital .trend.up { color: var(--accent); } .capital .trend.down { color: #e57373; }
+  .capital svg { flex-shrink: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .tile .n.good { color: var(--accent); }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; }
+  .tile .n { font-size: 17px; font-weight: 700; }
+  .tile .t { font-size: 10.5px; color: var(--muted); }
+  .status { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 2px 0 8px; }
+  .status b { color: var(--text); font-weight: 600; }
+  .spin { display: inline-block; width: 9px; height: 9px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -1px; margin-right: 4px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 10px 0 5px; display: flex; justify-content: space-between; align-items: center; }
+  h3 a { text-transform: none; letter-spacing: 0; color: var(--muted); cursor: pointer; font-size: 11px; }
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; font-size: 12px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .actions .btn { text-align: left; }
+  .actions .wide { grid-column: span 2; }
+  .top { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 4px 9px; }
+  .top div { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-top: 1px solid var(--line-soft); }
+  .top div:first-child { border-top: none; }
+  .top span.v { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .top span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details summary { cursor: pointer; list-style: none; }
+  #logs { max-height: 170px; overflow-y: auto; background: #080a09; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 10.6px; font-family: ui-monospace, monospace; white-space: pre-wrap; line-height: 1.45; color: #9fb7c9; }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 10.5px; color: var(--faint); }
+  footer a { color: var(--accent); cursor: pointer; font-size: 12px; text-decoration: none; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" />
+    <div><div class="name">WikiMasters Autopilot</div><div class="ver" id="ver"></div></div>
+    <label class="master">Actif <label class="switch"><input type="checkbox" id="enabled" /><span class="slider"></span></label></label>
+  </header>
+
+  <div id="banners"></div>
+
+  <div class="capital">
+    <div class="label">Capital estimé</div>
+    <div class="row">
+      <div>
+        <div class="big" id="capBig">— <small>W</small></div>
+        <div class="sub" id="capSub">Ouvre le site une fois et lance une estimation.</div>
+      </div>
+      <svg id="spark" width="110" height="38" viewBox="0 0 110 38" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="n good" id="stRevenue">+0</div><div class="t" id="stSoldLbl">W de ventes auj.</div></div>
+    <div class="tile"><div class="n" id="stPacks">0</div><div class="t">paquets ouverts</div></div>
+    <div class="tile"><div class="n" id="stListed">0</div><div class="t">enchères lancées</div></div>
+    <div class="tile"><div class="n" id="stDiscarded">0</div><div class="t">défaussées</div></div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <h3>Automatisations</h3>
+  <div class="toggles">
+    <label class="toggle">🃏 Paquets <label class="switch"><input type="checkbox" id="enableOpenPacks" /><span class="slider"></span></label></label>
+    <label class="toggle">💰 Enchères <label class="switch"><input type="checkbox" id="enableAuction" /><span class="slider"></span></label></label>
+    <label class="toggle">🗑️ Défausse <label class="switch"><input type="checkbox" id="enableDiscard" /><span class="slider"></span></label></label>
+    <label class="toggle">🧪 Simulation <label class="switch"><input type="checkbox" id="dryRun" /><span class="slider"></span></label></label>
+  </div>
+
+  <h3>Lancer maintenant</h3>
+  <div class="actions">
+    <button class="btn" data-task="openPacks">🃏 Ouvrir les paquets</button>
+    <button class="btn" data-task="auction">💰 Mettre aux enchères</button>
+    <button class="btn" data-task="estimate">📈 Estimer les prix</button>
+    <button class="btn" data-task="discard">🗑️ Défausser</button>
+    <button class="btn" data-task="diagnostic">🩺 Diagnostic</button>
+    <button class="btn" id="cancelBtn" disabled>⏹ Arrêter</button>
+    <button class="btn primary wide" id="openMarket">📊 Marché & ventes (bonnes affaires, historique)</button>
+  </div>
+
+  <div id="topWrap" hidden>
+    <h3>Tes cartes les plus précieuses</h3>
+    <div class="top" id="top"></div>
+  </div>
+
+  <details id="logDetails">
+    <summary><h3>Journal <a id="copyLogs">copier</a></h3></summary>
+    <div id="logs">En attente…</div>
+  </details>
+
+  <footer>
+    <span>Non-officielle · tout reste dans ton navigateur</span>
+    <a id="openOptions">⚙️ Réglages</a>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
